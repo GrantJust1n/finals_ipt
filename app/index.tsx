@@ -1,18 +1,19 @@
-import { FlatList, View } from "react-native";
+import { FlatList, View, SafeAreaView, StatusBar } from "react-native";
 import useTasks from "../hooks/useTasks";
 
-import TaskInput from "./components/TaskInput";
-import StatsPanel from "./components/StatsPanel";
-import ActionButtons from "./components/ActionButtons";
-import TaskItem from "./components/TaskItem";
+// Updated imports to match your new filenames
+import NewTaskField from "./components/NewTaskFIeld";
+import Dashboard from "./components/Dashboard";
+import ControlButtons from "./components/ControlButton";
+import TodoCard from "./components/TodoCard";
 import EmptyState from "./components/EmptyState";
 
-// ✅ Type for FlatList
-type Task = {
+// Cleaned up Type definition
+interface TodoItem {
   id: string;
   text: string;
   completed: boolean;
-};
+}
 
 export default function HomeScreen() {
   const {
@@ -30,32 +31,49 @@ export default function HomeScreen() {
   } = useTasks();
 
   return (
-    <View className="flex-1 bg-gray-100 p-4">
+    <SafeAreaView className="flex-1 bg-slate-50">
+      <StatusBar barStyle="dark-content" />
       
-      <TaskInput input={input} setInput={setInput} onAdd={addTask} />
-
-      <StatsPanel total={total} completed={completed} pending={pending} />
-
-      <ActionButtons
-        onMarkAll={markAllComplete}
-        onDeleteCompleted={deleteCompleted}
-      />
-
-      {tasks.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <FlatList<Task>
-          data={tasks}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <TaskItem
-              item={item}
-              onToggle={toggleTask}
-              onDelete={deleteTask}
-            />
-          )}
+      <View className="flex-1 px-5 pt-6">
+        {/* Updated with new prop names: currentText, updateText, handleSubmit */}
+        <NewTaskField 
+          currentText={input} 
+          updateText={setInput} 
+          handleSubmit={addTask} 
         />
-      )}
-    </View>
+
+        {/* Updated with new prop names: allTasks, finished, active */}
+        <Dashboard 
+          allTasks={total} 
+          finished={completed} 
+          active={pending} 
+        />
+
+        {/* Updated with new prop names: checkAll, purgeDone */}
+        <ControlButtons
+          checkAll={markAllComplete}
+          purgeDone={deleteCompleted}
+        />
+
+        {tasks.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <FlatList<TodoItem>
+            data={tasks}
+            showsVerticalScrollIndicator={false}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              /* Updated with new prop names: data, handleCheck, removeTask */
+              <TodoCard
+                data={item}
+                handleCheck={toggleTask}
+                removeTask={deleteTask}
+              />
+            )}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          />
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
